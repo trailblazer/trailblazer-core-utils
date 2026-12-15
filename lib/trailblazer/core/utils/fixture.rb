@@ -8,7 +8,7 @@ module Trailblazer
         def pipe(id, *steps, helper: Trailblazer::Core, success_signal: Object)
           step_args = steps.collect do |step|
             step.is_a?(Array) ?
-              [step.first, step.last, Circuit::Processor] :
+              [step[0], step[1], Circuit::Processor, step[2] || {}] : # FIXME: test options
               [step, helper.def_task(step, success_signal: success_signal)]
           end
 

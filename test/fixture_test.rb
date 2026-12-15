@@ -24,6 +24,17 @@ class FixtureTest < Minitest::Spec
     assert_run pipe, seq: [:a, :b, :c, :d, :e, :f, :g, :h, :i, :j], terminus: Object
   end
 
+  it "a step can be an array, the third element representing options for Node[]" do
+    _, pipe = Trailblazer::Core::Utils::Fixture.pipe("top",
+      :a,
+      Trailblazer::Core::Utils::Fixture.pipe("b|",
+        :b) + [merge_to_lib_ctx: {mode: Object}, copy_to_outer_ctx: [:target_ctx], copy_from_outer_ctx: [:target_ctx]],
+    )
+
+    assert_run pipe, seq: [:a, :b], terminus: Object
+    assert_equal pipe.nodes["b|"].merge_to_lib_ctx, {mode: Object}
+  end
+
   it "we can use {:helper} to build steps differently" do
 
   end

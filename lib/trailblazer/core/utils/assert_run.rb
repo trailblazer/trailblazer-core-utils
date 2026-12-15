@@ -5,7 +5,14 @@ module Trailblazer
       def assert_run(circuit = nil, id = nil, node: nil, terminus: nil, seq: nil,
           flow_options: Circuit::Node::Runner.new(), signal: nil, target_ctx: {seq: []}, expected_target_variables: {}, **lib_ctx)
         # If circuit isn't a Node instance already, wrap it in a "canonical node".
-        canonical_node = node ? node : Trailblazer::Circuit::Node[circuit, Trailblazer::Circuit::Processor] # TODO: remove :node and figure it out automatically.
+        canonical_node, activity = if node
+            [node, node.task]
+          else
+            [
+              Trailblazer::Circuit::Node[circuit, Trailblazer::Circuit::Processor], # TODO: remove :node and figure it out automatically.
+              circuit
+            ]
+          end
 
         lib_ctx = lib_ctx.merge(target_ctx: target_ctx)
 
@@ -14,7 +21,7 @@ module Trailblazer
         lib_ctx, flow_options, signal = flow_options.(lib_ctx, flow_options, signal, canonical_node, id)
 
         if terminus.is_a?(Symbol)
-          terminus = circuit.to_h[:outputs].fetch(terminus).signal
+          terminus = activity.to_h[:outputs].fetch(terminus).signal
         end
 
         assert_equal signal, terminus, "Expected terminus #{terminus.inspect} does not match actual #{signal.inspect}"
@@ -37,3 +44,5 @@ module Trailblazer
 end
 
 # FIXME: test **lib_ctx
+
+

@@ -54,13 +54,23 @@ class AssertRunTest < Minitest::Spec
     assert_equal signal, "Left"
   end
 
-  it "accepts {terminus: :semantic} and automatically extracts the Terminus instance for you" do
-    my_activity = Class.new(Trailblazer::Activity::Railway) do
+  let(:my_railway) do
+    Class.new(Trailblazer::Activity::Railway) do
       step :a
       include T.def_steps(:a)
     end
+  end
 
-    lib_ctx, flow_options, signal = assert_run my_activity, seq: [:a],
+  it "accepts {terminus: :semantic} and automatically extracts the Terminus instance for you" do
+    lib_ctx, flow_options, signal = assert_run my_railway, seq: [:a],
+      terminus: :success
+
+    assert_equal signal.inspect, "#<struct Trailblazer::Activity::Terminus::Success semantic=:success>"
+  end
+
+  it "accepts {:terminus} and {:node}" do
+    lib_ctx, flow_options, signal = assert_run seq: [:a],
+      node: my_railway.to_node,
       terminus: :success
 
     assert_equal signal.inspect, "#<struct Trailblazer::Activity::Terminus::Success semantic=:success>"
